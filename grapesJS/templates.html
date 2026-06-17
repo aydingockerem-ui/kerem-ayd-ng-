@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+
+<link rel="stylesheet"
+href="https://unpkg.com/grapesjs/dist/css/grapes.min.css">
+
+<script src="https://unpkg.com/grapesjs"></script>
+
+<style>
+body{
+    margin:0;
+}
+#gjs{
+    height:100vh;
+}
+</style>
+</head>
+
+<body>
+
+<div id="gjs">
+
+<h1>GrapesJS Editör</h1>
+
+<section>
+    <h2>Hoşgeldiniz</h2>
+    <p>Bu alan düzenlenebilir.</p>
+</section>
+
+</div>
+
+<script>
+
+const editor = grapesjs.init({
+
+    container:'#gjs',
+
+    height:'100vh',
+
+    storageManager:false,
+
+    fromElement:true
+});
+
+editor.Panels.addButton('options', {
+
+    id:'save-db',
+
+    className:'fa fa-save',
+
+    label:'Kaydet',
+
+    command:'save-page'
+});
+
+editor.Commands.add('save-page', {
+
+    run(editor){
+
+        fetch('/save',{
+
+            method:'POST',
+
+            headers:{
+                'Content-Type':'application/json'
+            },
+
+            body:JSON.stringify({
+
+                html:editor.getHtml(),
+
+                css:editor.getCss()
+            })
+        })
+        .then(r=>r.json())
+        .then(data=>alert(data.message));
+    }
+});
+
+fetch('/load')
+.then(r=>r.json())
+.then(data=>{
+
+    editor.setComponents(data.html);
+    editor.setStyle(data.css);
+});
+
+</script>
+
+</body>
+</html>
